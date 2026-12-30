@@ -78,7 +78,7 @@ export function registerImageCommands(program: Command): void {
     .option('--image <url|path>', 'Source image URL or local path (image-to-image; auto-uploaded). Alias for --reference-image when given alone.')
     .option('--reference-image <url|path>', 'Reference image URL or local path (repeatable; nano-banana-2 supports up to ~5 references). First reference = subject identity, additional refs = props / setting / style anchors.', collect, [])
     .option('--aspect-ratio <ratio>', 'Aspect ratio (1:1 | 9:16 | 16:9 | 4:5)')
-    .option('--resolution <res>', "Resolution from the model's list (see `image models`): 1K | 2K | 4K on most, 1K | 1.5K | 2K | 3K on seedream-5.5, 1K | 2K on muse-image-2. A size the model lacks runs, and is billed, at its nearest size below")
+    .option('--resolution <res>', "Resolution from the model's list (see `image models`): 1K | 2K | 4K on most, up to 8K on nano-banana-3, 1K | 1.5K | 2K | 3K on seedream-5.5, 1K | 2K on muse-image-2. A size the model lacks runs, and is billed, at its nearest size below")
     .option('--wait', 'Block until the job completes and return result URL(s)', false)
     .option('--timeout <ms>', 'Wait timeout in ms', (v) => parseInt(v, 10), 300_000)
     .option('-o, --output <path>', 'Save the first image to this path (implies --wait)')

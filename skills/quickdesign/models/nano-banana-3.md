@@ -3,7 +3,7 @@ slug: nano-banana-3
 category: image_edit
 provider: kie
 status: opt-in
-description: Nano Banana 3 (Google's newest image model; `nano-banana-3-t2i` for text-to-image). Up to 14 reference images, the 15 Nano Banana ratios including 4:5 / 5:4, 1K / 2K / 4K at 2 / 3 / 4 cr, the same price as Nano Banana 2.1. Added 2026-12-30 next to 2.1; 2.1 stays the registry's latest and Sunburst 2.5 the default edit model until the user says otherwise.
+description: Nano Banana 3 (Google's newest image model; `nano-banana-3-t2i` for text-to-image). Up to 14 reference images, the 15 Nano Banana ratios including 4:5 / 5:4, 1K / 2K / 4K at 2 / 3 / 4 cr (the same price as Nano Banana 2.1) and 8K at 8 cr. Added 2026-12-30 next to 2.1; 2.1 stays the registry's latest and Sunburst 2.5 the default edit model until the user says otherwise.
 ---
 
 ## When to use
@@ -24,7 +24,7 @@ quickdesign image models | jq '.data[] | select(.slug | startswith("nano-banana-
 
 - **Slugs**: `nano-banana-3` (with references) and `nano-banana-3-t2i` (without). The server picks the row that fits the request in both directions, so either slug works with or without references.
 - **References**: 1–14 `--reference-image`, in submission order (`@Image1`, …). A 15th is refused before any credits are spent.
-- **Resolutions**: `1K` / `2K` / `4K` → **2 / 3 / 4 cr** per image. `0.5K` runs at 1K. The model's 8K tier is not offered: an 8K request runs, and is billed, at 4K.
+- **Resolutions**: `1K` / `2K` / `4K` / `8K` → **2 / 3 / 4 / 8 cr** per image. `0.5K` runs at 1K. `8K` is about 67 megapixels (8192×8192 at 1:1): a large, slow file. Use it only when the user asks for 8K or for print, never as a default, and do not feed an 8K result to another model as a reference (most refuse an image that size).
 - **Aspect ratios**: `auto`, `1:1`, `9:16`, `16:9`, `4:5`, `5:4`, `3:4`, `4:3`, `2:3`, `3:2`, `21:9`, `1:4`, `4:1`, `1:8`, `8:1`. Any other ratio is rendered as the closest of these.
 - **Prompt**: up to 20,000 characters; a longer one is refused before any credits are spent.
 - No seed. One image per provider task; `--num N` runs N tasks and bills N images.
