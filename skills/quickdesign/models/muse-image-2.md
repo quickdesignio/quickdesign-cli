@@ -24,7 +24,7 @@ quickdesign image models | jq '.data[] | select(.slug | startswith("muse-image-2
 - **Resolutions**: `1K` / `2K` → **1 cr** per image either way. `4K` runs at 2K.
 - **Aspect ratios**: `auto`, `1:1`, `9:16`, `16:9`, `4:5`, `5:4`, `3:4`, `4:3`, `2:3`, `3:2`, `21:9`, `1:4`, `4:1`.
 - **Pass a ratio when the size matters.** The model applies `--resolution` only next to a fixed ratio; with `auto` (or none) it chooses the output size itself.
-- **Prompt**: up to 32,000 characters.
+- **Prompt**: up to 32,000 characters; a longer one is refused before any credits are spent.
 
 ## Call
 

@@ -23,7 +23,7 @@ quickdesign image models | jq '.data[] | select(.slug | startswith("seedream-5.5
 - **Slugs and price**: `seedream-5.5` (needs 1–10 references) and `seedream-5.5-t2i` (none). The server picks the row that fits the request in both directions, and **that row's price applies**: a `-t2i` call with a reference is billed as an edit. Edit costs one credit more because the model bills its input images.
 - **Sizes** (`--resolution`): `1K` / `1.5K` / `2K` / `3K`. Text **2 / 2 / 3 / 7 cr**, edit **3 / 3 / 4 / 8 cr** per image. `4K` runs, and is billed, at 3K; `0.5K` at 1K. `quickdesign cost` refuses a size the row does not list, so price `3K`, not `4K`.
 - **Aspect ratios**: `1:1`, `9:16`, `16:9`, `3:4`, `4:3`, `2:3`, `3:2`, `21:9`. The edit row also takes `auto` (match the first reference), except at 3K, where `auto` becomes `1:1`: pass a ratio for 3K edits. Text-to-image has no `auto`; without a ratio it renders `1:1`.
-- **Prompt**: 5 to 5,000 characters; outside that the job is refused with a plain message (and refunded).
+- **Prompt**: 5 to 5,000 characters. A longer one is refused before any credits are spent; a shorter one is refused with a plain message and refunded.
 - **References**: `@Image1`, … in submission order; an 11th is refused before any credits are spent.
 - The older `seedream-v4.5` row is a different model on a different price curve; do not mix them up.
 

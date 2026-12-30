@@ -26,6 +26,7 @@ quickdesign image models | jq '.data[] | select(.slug | startswith("nano-banana-
 - **References**: 1–14 `--reference-image`, in submission order (`@Image1`, …). A 15th is refused before any credits are spent.
 - **Resolutions**: `1K` / `2K` / `4K` → **2 / 3 / 4 cr** per image. `0.5K` runs at 1K. The model's 8K tier is not offered: an 8K request runs, and is billed, at 4K.
 - **Aspect ratios**: `auto`, `1:1`, `9:16`, `16:9`, `4:5`, `5:4`, `3:4`, `4:3`, `2:3`, `3:2`, `21:9`, `1:4`, `4:1`, `1:8`, `8:1`. Any other ratio is rendered as the closest of these.
+- **Prompt**: up to 20,000 characters; a longer one is refused before any credits are spent.
 - No seed. One image per provider task; `--num N` runs N tasks and bills N images.
 
 ## Call
