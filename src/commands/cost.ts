@@ -205,7 +205,7 @@ export function registerCostCommand(program: Command): void {
     .argument('[model-slug]', 'Compute cost for one specific model (omit to list all)')
     .option('-c, --category <name>', 'Filter list by category prefix (image | video | video_upscale | video_post_processing)')
     .option('-d, --duration <n>', 'Duration in seconds (per_second / duration_lookup / duration_linear models)', (v) => parseFloat(v))
-    .option('-r, --resolution <r>', 'Resolution key (e.g. 0.5K | 1K | 2K | 4K | 720p | 1080p | 4k)')
+    .option('-r, --resolution <r>', 'Resolution key from the model (e.g. 1K | 1.5K | 2K | 3K | 4K | 480p | 720p | 1080p | 4k)')
     .option('--num <n>', 'Number of images (base_multiplier with per_image=true)', (v) => parseInt(v, 10), 1)
     .option('--fps60', 'Apply 60fps multiplier where available (some upscalers)', false)
     .option('--pro', 'Apply pro-tier multiplier where available (some upscalers)', false)

@@ -148,6 +148,9 @@ These apply to every generation. Breaking any of them produces visible defects.
 | Image edit (angle, state, multi-product composition) | `models/gpt-image-2-5-sunburst-i2i.md` → `references/multi-reference-pattern.md` (`models/gpt-image-2-6-sunburst-i2i.md` when the user names 2.6, or for 4:5 / 5:4 in the Sunburst look) |
 | Re-create a reference image ad / template with the product | `quickdesign image replicate` (quick start below; `template list` for template ids, `spy brand-ads` for a Spy ad's `image_url`) |
 | 4:5 / 5:4 image, cheap drafts, text-to-image, "Banana Pro" | `models/nano-banana-2.md` (covers Nano Banana 2.1 / 2 / Pro / Lite; `nano-banana-2-1` first) |
+| User names Nano Banana 3, or needs 11–14 references on a budget | `models/nano-banana-3.md` (ask before moving a job to it) |
+| User names Seedream, photoreal stills up to 3K | `models/seedream-5.5.md` (no 4:5 / 5:4, no 4K) |
+| User names Muse Image, or wants the cheapest bulk drafts (1 cr per image) | `models/muse-image-2.md` (1K / 2K only) |
 | Lip-sync: make the person in a video mouth new speech | `quickdesign video lipsync --video <path\|url> --audio <path\|url> -o out.mp4` (CLI ≥ 0.25.0; or `--video-design` / `--audio-design` ids). sync-lipsync v3, ≤ 120 s, 10 cr per started second of the shorter input; one clearly visible face works best. Only for re-voicing an EXISTING video: new talking videos stay on Seedance native audio (`references/voice-continuity.md`) |
 | Voice-over, dubbing / translating a video, voice isolation, sound effects, music | No CLI command yet: MCP tools only (`references/connecting-claude-ai-via-mcp.md`, "Audio and video editing") |
 | Cinematic single shot, pure text-to-video, "use Sora" | `models/seedance-2.5.md` (Sora 2 is retired; `models/flux-3.md` only when the user names Flux) |
@@ -329,6 +332,9 @@ models/                            ← per-model reference cards (gotchas + prom
    gpt-image-2-5-sunburst-i2i.md   ← DEFAULT image edit + multi-ref product composition
    gpt-image-2-6-sunburst-i2i.md   ← opt-in: GPT Image 2.6 Sunburst, 16 refs, 4:5 / 5:4 at every resolution
    nano-banana-2.md                ← Nano Banana 2.1 / 2 / Pro / Lite: 4:5, budget, text-to-image
+   nano-banana-3.md                ← opt-in: Nano Banana 3, 14 refs, same price as 2.1
+   seedream-5.5.md                 ← only on request: Seedream 5.5, 1K–3K, no 4:5 / 5:4
+   muse-image-2.md                 ← only on request: Muse Image 2.0, 1 cr per image, 1K / 2K
    flux-3.md                       ← only on request: Flux 3 text/image-to-video
    gemini-omni-video.md            ← only on request: Gemini Omni image/video→video
    gemini-omni-flash-1.2.md        ← only on request: Gemini Omni Flash 1.2 (kie / fal) frames / references; its edit, extend and upscale tools

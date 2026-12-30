@@ -55,6 +55,23 @@ test('image replicate calls the quickdesign_replicate_ad MCP tool and prints the
   });
 });
 
+test('image replicate passes the sizes of the newer image models (1.5K, 3K) to the server', async () => {
+  for (const size of ['1.5K', '3K']) {
+    bff = await fakeBff((call) => ({ json: rpc(call, { content: [text({ ...STARTED, model: 'seedream-5.5' })] }) }));
+    const { code, stderr } = await replicate('--template', '88', '--product', 'https://cdn.example/p.png', '--model', 'seedream-5.5', '--resolution', size);
+    assert.equal(code, 0, stderr);
+    assert.equal(bff.calls.length, 1);
+    assert.deepEqual(bff.calls[0].body.params.arguments, {
+      template_id: 88,
+      product_image_urls: ['https://cdn.example/p.png'],
+      resolution: size,
+      model: 'seedream-5.5',
+    });
+    await bff.close();
+    bff = undefined;
+  }
+});
+
 test('image replicate --reference uploads a local file first and sends its URL', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'qd-rep-'));
   const ref = join(dir, 'ad.png');
