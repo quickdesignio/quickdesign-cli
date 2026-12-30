@@ -90,6 +90,32 @@ export function isTextToVideoSlug(model: string): boolean {
   return model.endsWith('-t2v');
 }
 
+/** Models that run from a last frame alone. Every other model needs a first frame with it. */
+const LAST_FRAME_ONLY_MODELS = new Set(['happywan', 'happywan-prime']);
+
+/** True when `--end-image` was given with nothing it can attach to. */
+export function isOrphanEndImage(opts: VideoGenerateOpts): boolean {
+  if (!opts.endImage || opts.image) return false;
+  const hasRefs =
+    toArray(opts.referenceImage).length > 0 ||
+    toArray(opts.referenceVideo).length > 0 ||
+    toArray(opts.referenceAudio).length > 0;
+  // With references the route itself refuses the combination before any credits are spent.
+  if (hasRefs) return false;
+  return !LAST_FRAME_ONLY_MODELS.has(opts.model ?? '');
+}
+
+/**
+ * How long `generate --wait` keeps polling when `--timeout` is not given.
+ * HappyWan is the slowest model on the platform (the provider advises 28
+ * minutes, 16 for Prime); everything else finishes well inside 15.
+ */
+export function defaultWaitTimeoutMs(model: string | undefined): number {
+  if (model === 'happywan') return 1_800_000;
+  if (model === 'happywan-prime') return 1_200_000;
+  return 900_000;
+}
+
 /**
  * Pick the Seedance-family route and body together so they can't disagree.
  *   refs  → i2v  (start-image-to-video accepts image_urls[] / video_urls[] / audio_urls[])
@@ -144,6 +170,8 @@ export function buildSeedanceRequest(opts: VideoGenerateOpts): {
     body: {
       prompt: opts.prompt,
       model,
+      // A last frame with no first frame: HappyWan only (see isOrphanEndImage).
+      end_image_url: LAST_FRAME_ONLY_MODELS.has(model) ? opts.endImage : undefined,
       duration: opts.duration,
       aspect_ratio: opts.aspectRatio,
       // Both routes read these; the t2v body used to drop them, so
@@ -197,22 +225,22 @@ export function registerVideoCommands(program: Command): void {
   video
     .command('generate')
     .description('Start a video generation job')
-    .requiredOption('--provider <name>', 'Provider: seedance | kling | ugc (seedance also runs flux-3-*, gemini-omni-video and kling-4.0 via --model; kling = seedance with --model kling-4.0; sora2 is retired)')
+    .requiredOption('--provider <name>', 'Provider: seedance | kling | ugc (seedance also runs flux-3-*, gemini-omni-video, kling-4.0, kling-4.5, muse-video-2, happywan and happywan-prime via --model; kling = seedance with --model kling-4.0; sora2 is retired)')
     .requiredOption('-p, --prompt <text>', 'Prompt')
     .option('--image <url|path>', 'Source image URL or local path (image-to-video modes; auto-uploaded)')
-    .option('--end-image <url|path>', 'Last frame URL or local path (with --image; Seedance 2.5 / 2.0 i2v, Flux 3 i2v, Gemini Omni Flash 1.2 i2v ≤ 10 s; auto-uploaded). Seedance 2.5 refuses it together with references; Kling 4.0 has no last frame')
+    .option('--end-image <url|path>', 'Last frame URL or local path (with --image; Seedance 2.5 / 2.0 i2v, Flux 3 i2v, Gemini Omni Flash 1.2 i2v ≤ 10 s; auto-uploaded). Kling 4.5 and HappyWan take it too, and HappyWan runs from it alone. Seedance 2.5, Kling 4.5 and HappyWan refuse it together with references; Kling 4.0 and Muse Video 2.0 have no last frame')
     .option('--audio <url|path>', 'Audio URL or local path (ugc only, required; auto-uploaded)')
-    .option('--reference-image <url|path>', 'Reference image URL or local path (Seedance 2.5 max 30 / Kling 4.0 max 10 / 2.0 r2v max 9; see `video models`; repeatable; auto-uploaded)', collect, [] as string[])
-    .option('--reference-video <url|path>', 'Reference video URL or local path (Seedance 2.5 max 3 / Kling 4.0 max 5, each 2-30 s / 2.0 r2v; repeatable; auto-uploaded)', collect, [] as string[])
+    .option('--reference-image <url|path>', 'Reference image URL or local path (Seedance 2.5 max 30 / Kling 4.0 max 10 / Kling 4.5 max 9 / Muse Video 2.0 max 20 / HappyWan max 50 / 2.0 r2v max 9; see `video models`; repeatable; auto-uploaded)', collect, [] as string[])
+    .option('--reference-video <url|path>', 'Reference video URL or local path (Seedance 2.5 max 3 / Kling 4.0 max 5, each 2-30 s / Muse Video 2.0 max 5, 30 s in total / HappyWan max 10, each 2-45 s, 45 s in total, and their seconds are billed / 2.0 r2v; Kling 4.5 takes none; repeatable; auto-uploaded)', collect, [] as string[])
     .option('--reference-audio <url|path>', 'Reference audio URL or local path (Seedance voice continuity; repeatable, mp3/wav ≤15MB; auto-uploaded)', collect, [] as string[])
-    .option('--model <slug>', 'Model slug, e.g. seedance-2.5, kling-4.0, flux-3-t2v, gemini-omni-video. Without it seedance falls back to the 2.0 models and kling to kling-4.0 (see `video models`)')
+    .option('--model <slug>', 'Model slug, e.g. seedance-2.5, kling-4.0, kling-4.5, muse-video-2, happywan, flux-3-t2v, gemini-omni-video. Without it seedance falls back to the 2.0 models and kling to kling-4.0 (see `video models`)')
     .option('--duration <n>', 'Duration in seconds', (v) => parseInt(v, 10))
     .option('--aspect-ratio <ratio>', 'Aspect ratio (9:16 | 16:9 | 1:1 | ...)')
-    .option('--resolution <res>', 'Resolution (480p | 720p | 1080p | auto)')
+    .option('--resolution <res>', 'Resolution (480p | 720p | 1080p | 4k | auto; see `video models` for what the model offers)')
     // Audio defaults to on for Seedance/Kling/UGC. --no-generate-audio disables.
-    .option('--no-generate-audio', 'Disable audio generation (Seedance; Kling 4.0 always has audio)')
+    .option('--no-generate-audio', 'Disable audio generation (Seedance, HappyWan; Kling 4.0, Kling 4.5 and Muse Video 2.0 always have audio)')
     .option('--wait', 'Block until the job completes', false)
-    .option('--timeout <ms>', 'Wait timeout in ms', (v) => parseInt(v, 10), 900_000)
+    .option('--timeout <ms>', 'Wait timeout in ms (default 900000; 1800000 for happywan, 1200000 for happywan-prime)', (v) => parseInt(v, 10))
     .option('-o, --output <path>', 'Save the result video to this path (implies --wait)')
     .action(async (opts: VideoGenerateOpts) => {
       try {
@@ -224,6 +252,17 @@ export function registerVideoCommands(program: Command): void {
             'Sora 2 was retired upstream on 2026-09-23. Use --provider seedance --model seedance-2.5 ' +
               '(spoken / UGC) or --model flux-3-t2v / flux-3-i2v (cinematic single shot). ' +
               '`video status|wait|history sora2` still work for existing jobs.',
+            2
+          );
+        }
+
+        // `--provider kling` = the Seedance-family routes with kling-4.0.
+        if (opts.provider === 'kling' && !opts.model) opts.model = KLING_DEFAULT_MODEL;
+
+        if (opts.provider !== 'ugc' && isOrphanEndImage(opts)) {
+          fail(
+            '--end-image needs --image (the first frame). Only happywan and happywan-prime run from a last frame alone. ' +
+              'Nothing was started.',
             2
           );
         }
@@ -260,8 +299,6 @@ export function registerVideoCommands(program: Command): void {
           }
         }
 
-        // `--provider kling` = the Seedance-family routes with kling-4.0.
-        if (opts.provider === 'kling' && !opts.model) opts.model = KLING_DEFAULT_MODEL;
         const provider = effectiveVideoProvider(opts.provider);
         const routes = providerRoutes(provider);
 
@@ -315,7 +352,7 @@ export function registerVideoCommands(program: Command): void {
             return { done: false };
           }
           return { done: true, result: s };
-        }, { intervalMs: 3000, timeoutMs: opts.timeout });
+        }, { intervalMs: 3000, timeoutMs: opts.timeout ?? defaultWaitTimeoutMs(opts.model) });
         spin.succeed(`${provider} video ready`);
 
         const videoUrl = extractResultUrl(status);
